@@ -19,6 +19,7 @@ dependencies = [
     "mistune",
     "mdformat",
     "tabulate",
+    "psutil>=5.9",
 ]
 
 [project.urls]
