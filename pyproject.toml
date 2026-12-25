@@ -24,8 +24,8 @@ dependencies = [
 
 [project.urls]
 Repository = "https://github.com/matthewdeanmartin/pyanide"
-Homepage = "https://github.com/matthewdeanmartin/pyanide"
-Documentation = "https://github.com/matthewdeanmartin/pyanide"
+Homepage = "https://matthewdeanmartin.github.io/pyanide/"
+Documentation = "https://github.com/matthewdeanmartin/pyanide#readme"
 "Bug Tracker" = "https://github.com/matthewdeanmartin/pyanide/issues"
 "Change Log" = "https://github.com/matthewdeanmartin/pyanide/blob/main/CHANGELOG.md"
 

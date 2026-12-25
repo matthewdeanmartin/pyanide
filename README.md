@@ -1,5 +1,7 @@
 # pyanide
 
+[Product page](https://matthewdeanmartin.github.io/pyanide/)
+
 This is library helps kill processes. For example, you might be able to exit vim by killing the process, but you may also want to keep it dead by periodically checking to see if it has come back to life and re-killing it.
 
 More importantly, [it is a library that the people want](https://elk.zone/mastodon.social/@mergesort@macaw.social/110346638073185447).
