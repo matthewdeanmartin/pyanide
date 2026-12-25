@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pyanide | Stop recurring local processes by name in Python</title>
+    <meta
+      name="description"
+      content="Learn how Pyanide checks exact process names at intervals, how many checks it runs and what to verify before using this Python process management tool."
+    />
+    <link rel="canonical" href="https://matthewdeanmartin.github.io/pyanide/" />
+    <link rel="icon" href="mark.svg" />
+    <link rel="sitemap" type="application/xml" href="sitemap.xml" />
+    <meta property="og:title" content="Pyanide | Stop recurring local processes by name in Python" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://matthewdeanmartin.github.io/pyanide/" />
+    <meta
+      property="og:description"
+      content="Learn how Pyanide checks exact process names at intervals, how many checks it runs and what to verify before using this Python process management tool."
+    />
+    <meta property="og:image" content="https://matthewdeanmartin.github.io/pyanide/preview.png" />
+    <meta property="og:image:alt" content="Pyanide | Stop recurring local processes by name in Python" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "pyanide",
+        "url": "https://matthewdeanmartin.github.io/pyanide/",
+        "description": "Learn how Pyanide checks exact process names at intervals, how many checks it runs and what to verify before using this Python process management tool.",
+        "programmingLanguage": "Python",
+        "codeRepository": "https://github.com/matthewdeanmartin/pyanide",
+        "sameAs": "https://pypi.org/project/pyanide/",
+        "author": { "@type": "Person", "name": "Matthew Dean Martin" }
+      }
+    </script>
+    <link rel="stylesheet" href="homepage.css" />
+    <script>
+      const root = document.documentElement;
+      try {
+        for (const key of ["theme", "mode"])
+          root.dataset[key] = localStorage.getItem("pyanide:" + key) || "";
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <strong
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 40 40"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M20 4v15M12 8a15 15 0 1 0 16 0" /></svg
+        >pyanide</strong
+      >
+      <nav aria-label="Project">
+        <a href="https://github.com/matthewdeanmartin/pyanide#readme">README</a
+        ><a href="https://github.com/matthewdeanmartin/pyanide">GitHub</a>
+      </nav>
+      <div hidden id="display">
+        <label
+          >Theme
+          <select id="theme">
+            <option value="default">Signal</option>
+            <option value="alt">Indigo</option>
+          </select></label
+        >
+        <div role="radiogroup" aria-label="Color mode" class="modes">
+          <label title="Follow browser preference"
+            ><input type="radio" name="mode" value="auto" aria-label="Browser preference" /><span
+              ><svg
+                aria-hidden="true"
+                width="21"
+                height="21"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.8"
+              >
+                <path d="M3 4h18v13H3zM12 17v4m-5 0h10" /></svg
+              >Browser</span
+            ></label
+          ><label title="Use light colors"
+            ><input type="radio" name="mode" value="light" aria-label="Light" /><span
+              ><svg
+                aria-hidden="true"
+                width="21"
+                height="21"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.8"
+              >
+                <path
+                  d="M12 7a5 5 0 1 0 .01 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"
+                /></svg
+              >Light</span
+            ></label
+          ><label title="Use dark colors"
+            ><input type="radio" name="mode" value="dark" aria-label="Dark" /><span
+              ><svg
+                aria-hidden="true"
+                width="21"
+                height="21"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.8"
+              >
+                <path d="M21 14A9 9 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z" /></svg
+              >Dark</span
+            ></label
+          >
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <section>
+        <small>Pyanide / Local process management</small>
+        <h1>When a process <em>comes back.</em></h1>
+        <p>
+          Pyanide checks for an exact process name, stops every match and checks again after a delay. Use
+          it with a disposable test process you control.
+        </p>
+        <figure>
+          <figcaption>Example · 60-second interval</figcaption>
+          <ol>
+            <li><time>00:00</time>Match stopped</li>
+            <li><time>01:00</time>No match</li>
+            <li><time>02:00</time>Restart detected</li>
+            <li><time>03:00</time>No match</li>
+          </ol>
+        </figure>
+      </section>
+      <div class="split">
+        <div>
+          <h2>Check the CLI first</h2>
+          <p>
+            Install the process library explicitly alongside Pyanide. The help command lists the switches
+            without stopping anything.
+          </p>
+          <pre><code>python -m pip install pyanide psutil
+python -m pyanide --help</code></pre>
+        </div>
+        <aside>
+          <h2>Know the scope</h2>
+          <p>
+            Matching uses the process name, so multiple instances can be terminated together. Unsaved
+            work can be lost. Verify the name and close important applications before use.
+          </p>
+        </aside>
+      </div>
+      <details>
+        <summary>How long does it monitor?</summary>
+        <p>
+          The CLI waits 60 seconds between checks unless you set <code>--interval</code>. The library
+          function <code>kill_process_by_name</code> defaults to ten cycles. The first check happens
+          immediately.
+        </p>
+      </details>
+    </main>
+    <footer>
+      <a href="https://pypi.org/project/pyanide/">PyPI</a
+      ><a href="https://github.com/matthewdeanmartin/pyanide/tree/main/docs">Project notes</a
+      ><a href="https://github.com/matthewdeanmartin/pyanide">GitHub</a><a href="sitemap.xml">Sitemap</a>
+    </footer>
+    <script>
+      for (const input of document.querySelectorAll("#display select, #display input")) {
+        const key = input.name || input.id;
+        if (key === "mode") input.checked = input.value === (root.dataset.mode || "auto");
+        else if (root.dataset[key]) input.value = root.dataset[key];
+        input.onchange = () => {
+          root.dataset[key] = input.value;
+          try {
+            localStorage.setItem("pyanide:" + key, input.value);
+          } catch {}
+        };
+      }
+      document.getElementById("display").hidden = false;
+    </script>
+  </body>
+</html>
