@@ -5,23 +5,23 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-sXI6B1ANY7OYztB+zQoNb8557Wzw38nUAW3Vg27MEIU=' 'sha256-lMMrB6Tq1YxjAmxxKqPWVpqhV9K74jxdcNfBFjlB2yU='; style-src 'self'; img-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Pyanide | Stop recurring local processes by name in Python</title>
+    <title>Pyanide | Kill processes and find out what brings them back</title>
     <meta
       name="description"
-      content="Learn how Pyanide checks exact process names at intervals, how many checks it runs and what to verify before using this Python process management tool."
+      content="Free a port, stop a process that keeps coming back, and see what restarts it. A command line tool and desktop app for Windows, Linux and macOS."
     />
     <link rel="canonical" href="https://matthewdeanmartin.github.io/pyanide/" />
     <link rel="icon" href="mark.svg" />
     <link rel="sitemap" type="application/xml" href="sitemap.xml" />
-    <meta property="og:title" content="Pyanide | Stop recurring local processes by name in Python" />
+    <meta property="og:title" content="Pyanide | Kill processes and find out what brings them back" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://matthewdeanmartin.github.io/pyanide/" />
     <meta
       property="og:description"
-      content="Learn how Pyanide checks exact process names at intervals, how many checks it runs and what to verify before using this Python process management tool."
+      content="Free a port, stop a process that keeps coming back, and see what restarts it. A command line tool and desktop app for Windows, Linux and macOS."
     />
     <meta property="og:image" content="https://matthewdeanmartin.github.io/pyanide/preview.png" />
-    <meta property="og:image:alt" content="Pyanide | Stop recurring local processes by name in Python" />
+    <meta property="og:image:alt" content="Pyanide | Kill processes and find out what brings them back" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">
       {
@@ -29,7 +29,7 @@
         "@type": "SoftwareSourceCode",
         "name": "pyanide",
         "url": "https://matthewdeanmartin.github.io/pyanide/",
-        "description": "Learn how Pyanide checks exact process names at intervals, how many checks it runs and what to verify before using this Python process management tool.",
+        "description": "Free a port, stop a process that keeps coming back, and see what restarts it. A command line tool and desktop app for Windows, Linux and macOS.",
         "programmingLanguage": "Python",
         "codeRepository": "https://github.com/matthewdeanmartin/pyanide",
         "sameAs": "https://pypi.org/project/pyanide/",
@@ -63,7 +63,7 @@
         >pyanide</strong
       >
       <nav aria-label="Project">
-        <a href="https://github.com/matthewdeanmartin/pyanide#readme">README</a
+        <a href="https://github.com/matthewdeanmartin/pyanide/blob/main/docs/usage.md">Docs</a
         ><a href="https://github.com/matthewdeanmartin/pyanide">GitHub</a>
       </nav>
       <div hidden id="display">
@@ -131,46 +131,62 @@
     </header>
     <main id="main">
       <section>
-        <small>Pyanide / Local process management</small>
+        <small>Pyanide / Windows, Linux and macOS</small>
         <h1>When a process <em>comes back.</em></h1>
         <p>
-          Pyanide checks for an exact process name, stops every match and checks again after a delay. Use
-          it with a disposable test process you control.
+          You kill it, and a second later it is running again. Pyanide stops it each time it returns, and
+          tells you what keeps starting it.
         </p>
+        <pre><code>pipx install pyanide
+pyanide gui</code></pre>
         <figure>
-          <figcaption>Example · 60-second interval</figcaption>
-          <ol>
-            <li><time>00:00</time>Match stopped</li>
-            <li><time>01:00</time>No match</li>
-            <li><time>02:00</time>Restart detected</li>
-            <li><time>03:00</time>No match</li>
-          </ol>
+          <img
+            src="window.png"
+            width="1201"
+            height="875"
+            alt="The Pyanide window: server.js on port 8080 is selected, with the chain of programs that started it. Below, server.js is kept dead. It came back 3 times, each time started by supervisor.py."
+          />
+          <figcaption>Sample processes</figcaption>
         </figure>
       </section>
       <div class="split">
         <div>
-          <h2>Check the CLI first</h2>
+          <h2>Or from a terminal</h2>
+          <pre><code>$ pyanide watch :8080
+server.js (12044) was running; stopped
+server.js (12101) came back after 0.4s,
+  started by supervisor.py (8816); stopped</code></pre>
           <p>
-            Install the process library explicitly alongside Pyanide. The help command lists the switches
-            without stopping anything.
+            Name a program, a script such as <code>worker.py</code>, a process ID or a
+            <code>:port</code>.
           </p>
-          <pre><code>python -m pip install pyanide psutil
-python -m pyanide --help</code></pre>
         </div>
-        <aside>
-          <h2>Know the scope</h2>
+        <div>
+          <h2>Find the cause</h2>
           <p>
-            Matching uses the process name, so multiple instances can be terminated together. Unsaved
-            work can be lost. Verify the name and close important applications before use.
+            <code>pyanide why :8080</code> shows what started it, all the way up. If a Windows service, a
+            systemd unit or a launchd job is behind it, you get the command that stops it for good.
           </p>
-        </aside>
+          <h2>Set a limit</h2>
+          <p>
+            <code>pyanide run --memory 2GB --time 5m -- python train.py</code> stops a command that takes
+            too much, with everything it started.
+          </p>
+        </div>
       </div>
       <details>
-        <summary>How long does it monitor?</summary>
+        <summary>What won’t it kill?</summary>
         <p>
-          The CLI waits 60 seconds between checks unless you set <code>--interval</code>. The library
-          function <code>kill_process_by_name</code> defaults to ten cycles. The first check happens
-          immediately.
+          Itself, the terminal it runs in, and processes that the system or your session can’t do without.
+          It shows what it is about to stop and asks first. Programs get a chance to close by themselves,
+          but unsaved work can still be lost.
+        </p>
+      </details>
+      <details>
+        <summary>Does it need special rights?</summary>
+        <p>
+          Not for your own processes. For those of other users and the system, run it with sudo or in an
+          administrator’s terminal.
         </p>
       </details>
     </main>

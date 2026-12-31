@@ -1,0 +1,49 @@
+name: Test
+
+# Push only: a pull_request trigger would add one more approval to release PRs.
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ['3.11', '3.15']
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: false
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Lint
+        if: matrix.os == 'ubuntu-latest'
+        run: make lint
+      # The window needs a display, so give Linux a virtual one.
+      - name: Test on Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb
+          xvfb-run -a make test
+      - name: Test
+        if: runner.os != 'Linux'
+        run: uv run pytest --cov --cov-fail-under 80

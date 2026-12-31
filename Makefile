@@ -1,95 +1,44 @@
-# isort . && black . && bandit -r . && pylint && pre-commit run --all-files
-# Get changed files
+.PHONY: check
+check: lint test
 
-FILES := $(wildcard **/*.py)
+.PHONY: lint
+lint:
+	uv run ruff check .
+	uv run black --check .
+	uv run mypy pyanide --platform win32
+	uv run mypy pyanide --platform linux
+	uv run mypy pyanide --platform darwin
 
-# if you wrap everything in pipenv run, it runs slower.
-ifeq ($(origin VIRTUAL_ENV),undefined)
-    VENV := pipenv run
-else
-    VENV :=
-endif
+.PHONY: format
+format:
+	uv run ruff check . --fix
+	uv run black .
 
-Pipfile.lock: Pipfile
-	@echo "Installing dependencies"
-	@pipenv install --dev
+# These start and stop real processes, with names that nothing else has.
+.PHONY: test
+test:
+	uv run pytest --cov --cov-fail-under 80
 
-clean-pyc:
-	@echo "Removing compiled files"
-	@find . -name '*.pyc' -exec rm -f {} + || true
-	@find . -name '*.pyo' -exec rm -f {} + || true
-	@find . -name '__pycache__' -exec rm -fr {} + || true
+# Retake the picture of the window in the README and on the website
+.PHONY: screenshot
+screenshot:
+	uv run --with pillow python scripts/screenshot.py
 
-clean-test:
-	@echo "Removing coverage data"
-	@rm -f .coverage || true
-	@rm -f .coverage.* || true
+.PHONY: build
+build:
+	rm -rf dist
+	uv build --no-sources
+	uvx twine==7.0.0 check --strict dist/*
 
-clean: clean-pyc clean-test
-
-# tests can't be expected to pass if dependencies aren't installed.
-# tests are often slow and linting is fast, so run tests on linted code.
-test: clean .build_history/pylint .build_history/bandit Pipfile.lock
-	@echo "Running unit tests"
-	# $(VENV) pytest pyanide --doctest-modules
-	$(VENV) python -m unittest discover
-	$(VENV) py.test test --cov=pyanide --cov-report=html --cov-fail-under 1
-
-.build_history:
-	@mkdir -p .build_history
-
-.build_history/isort: .build_history $(FILES)
-	@echo "Formatting imports"
-	$(VENV) isort .
-	@touch .build_history/isort
-
-.PHONY: isort
-isort: .build_history/isort
-
-.build_history/black: .build_history .build_history/isort $(FILES)
-	@echo "Formatting code"
-	$(VENV) black .
-	@touch .build_history/black
-
-.PHONY: black
-black: .build_history/black
-
-.build_history/pre-commit: .build_history .build_history/isort .build_history/black
-	@echo "Pre-commit checks"
-	$(VENV) pre-commit run --all-files
-	@touch .build_history/pre-commit
-
-.PHONY: pre-commit
-pre-commit: .build_history/pre-commit
-
-.build_history/bandit: .build_history $(FILES)
-	@echo "Security checks"
-	$(VENV)  bandit .
-	@touch .build_history/bandit
-
-.PHONY: bandit
-bandit: .build_history/bandit
-
-.PHONY: pylint
-.build_history/pylint: .build_history .build_history/isort .build_history/black $(FILES)
-	@echo "Linting with pylint"
-	$(VENV) pylint pyanide --fail-under 9.7
-	@touch .build_history/pylint
-
-# for when using -j (jobs, run in parallel)
-.NOTPARALLEL: .build_history/isort .build_history/black
-
-check: test pylint bandit
-
-.PHONY: publish
-publish_test:
-	rm -rf dist && poetry version minor && poetry build && twine upload -r testpypi dist/*
-
-.PHONY: publish
-publish: test
-	echo "rm -rf dist && poetry version minor && poetry build && twine upload dist/*"
+.PHONY: clean
+clean:
+	rm -rf dist htmlcov .coverage .mypy_cache .pytest_cache .ruff_cache
 
 # ── Dogfooding targets (independent, not wired into check) ───────────────────
+
+.PHONY: changelog-check
+changelog-check:
+	uv run kaclm validate
 
 .PHONY: version-check
 version-check:
@@ -100,7 +49,7 @@ dev-status:
 	@uv run troml-dev-status validate .
 
 .PHONY: prerelease-check
-prerelease-check: version-check dev-status
+prerelease-check: version-check dev-status changelog-check
 	@echo "Pre-release checks passed."
 
 .PHONY: dont-be-lazy

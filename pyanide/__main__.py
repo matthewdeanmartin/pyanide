@@ -1,16 +1,8 @@
-"""CLI interface for pyanide"""
+"""Lets `python -m pyanide` work, as well as the `python -m pyanide NAME` of earlier versions"""
 
-import argparse
+import sys
 
-from pyanide import kill_process_by_name
+from pyanide.cli import main
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("process_name", help="name of the process to kill")
-    parser.add_argument("-i", "--interval", type=int, default=60, help="interval to check if the process has come back")
-    args = parser.parse_args()
-
-    process_name = args.process_name
-    interval = args.interval
-
-    kill_process_by_name(process_name, interval)
+    sys.exit(main(allow_old_style=True))

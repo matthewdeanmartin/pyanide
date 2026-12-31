@@ -166,6 +166,13 @@ pre {
   border-left: 4px solid var(--a);
   margin: 1rem 0;
 }
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 1.5rem 0 0.6rem;
+  border: 1px solid;
+}
 section {
   padding: clamp(2rem, 5vw, 4.5rem) 0;
 }

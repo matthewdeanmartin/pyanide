@@ -1,70 +1,65 @@
-"""
-This module contains functions for killing processes.
-"""
+"""The functions of Pyanide 1.0 and 1.1. New code can use the other modules, which do more."""
 
-import ctypes
-import functools
 import os
 import signal
+import sys
 import time
 
 import psutil
 
+from pyanide.limits import limit_memory
+from pyanide.processes import Guard, describe
 
-def kill_process_by_name(name: str, interval: int, max_cycles: int = 10) -> None:
-    """Kills a process by name and periodically checks if it has come back.
 
-    Created with help from ChatGPT.
+def kill_process_by_name(name: str, interval: float, max_cycles: int = 10) -> None:
     """
-    cycle = 0
-    while True and cycle < max_cycles:
-        cycle += 1
-        # Check if the process is running
+    Kills a process by name and periodically checks if it has come back.
+
+    The name must match exactly. See pyanide.watch.Watcher for more control.
+
+    Args:
+        name (str): Name of the program
+        interval (float): Seconds between checks
+        max_cycles (int): How many times to check
+    """
+    guard = Guard()
+    for cycle in range(max_cycles):
+        if cycle:
+            time.sleep(interval)
         for process in psutil.process_iter(["pid", "name"]):
-            if process.info["name"] == name:
-                # Kill the process
+            if process.info["name"] != name:
+                continue
+            try:
+                info = describe(process) if isinstance(process, psutil.Process) else None
+                if info and (reason := guard.reason(info)):
+                    print(f"Left {info} alone, because {reason}")
+                    continue
                 process.kill()
                 print(f"Killed process {name}")
-        # Wait for the interval
-        time.sleep(interval)
+            except psutil.NoSuchProcess:
+                continue
+            except psutil.AccessDenied:
+                print(f"Not allowed to kill {name} ({process.info['pid']})")
 
 
 def kill_current_process() -> None:
-    """Kills the current process.
+    """Kills the current process."""
+    if sys.platform == "win32":
+        import ctypes
 
-    Created with help from ChatGPT.
-    """
-    if os.name == "nt":
-        # Get the process handle
-        handle = ctypes.windll.kernel32.OpenProcess(1, False, os.getpid())  # type: ignore[attr-defined]
-        # Terminate the process
-        ctypes.windll.kernel32.TerminateProcess(handle, -1)  # type: ignore[attr-defined]
+        kernel32 = ctypes.windll.kernel32
+        process_terminate = 1
+        handle = kernel32.OpenProcess(process_terminate, False, os.getpid())
+        kernel32.TerminateProcess(handle, -1)
     else:
-        # Use the Unix-specific signal.SIGTERM signal to kill the process
-        pid = os.getpid()
-        os.kill(pid, signal.SIGTERM)
+        os.kill(os.getpid(), signal.SIGTERM)
 
 
 def kill_function_on_high_memory_usage(max_memory_usage: int):
-    """Kills a function if it uses too much memory."""
+    """
+    Ends a function with MemoryError if it uses too many bytes of memory.
 
-    def decorator(func):
-        @functools.wraps(func)
-        def wrapper(*args, **kwargs):
-            process = psutil.Process(os.getpid())
-            rss_before = process.memory_info().rss
-
-            result = func(*args, **kwargs)
-
-            rss_after = process.memory_info().rss
-            rss_used = rss_after - rss_before
-
-            if rss_used > max_memory_usage:
-                os.kill(os.getpid(), signal.SIGTERM)
-                raise MemoryError(f"Function {func.__name__} exceeded maximum memory usage of {max_memory_usage} bytes")
-
-            return result
-
-        return wrapper
-
-    return decorator
+    This is limit_memory by its first name. Before 1.2 it let the function finish, then killed the
+    whole program.
+    """
+    return limit_memory(max_memory_usage)
