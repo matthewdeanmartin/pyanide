@@ -25,6 +25,8 @@ jobs:
         python: ['3.11', '3.15']
     env:
       UV_PYTHON: ${{ matrix.python }}
+      # The runner's own Python may lack Tk, and then the window would go untested.
+      UV_PYTHON_PREFERENCE: only-managed
     steps:
       - uses: actions/checkout@v7.0.1
         with:

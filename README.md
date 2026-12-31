@@ -65,15 +65,6 @@ for info in pyanide.find(pyanide.Target.parse(":8080")):
 
 It shows what it is about to stop and asks first, unless you add `--yes`. Programs get a chance to close by themselves before they are forced. Even so, unsaved work can be lost.
 
-## Prior Art
-
-- [fkill](https://github.com/sindresorhus/fkill-cli) kills by name, process ID or port, and has an interactive list. It needs Node.js.
-- [killport](https://github.com/jkfran/killport) frees ports, including those of containers.
-- [witr](https://github.com/pranshuparmar/witr) explains why something is running, in more depth than `pyanide why`.
-- `pkill`, `taskkill` and `timeout` may already be on your computer.
-
-Pyanide is for when it comes back.
-
 ## Documentation
 
 - [Usage](https://github.com/matthewdeanmartin/pyanide/blob/main/docs/usage.md)
@@ -88,3 +79,38 @@ Pyanide is for when it comes back.
 - [Change Log](https://github.com/matthewdeanmartin/pyanide/blob/main/CHANGELOG.md)
 
 The first version was created with help from ChatGPT.
+
+## Prior Art
+
+**Already on your computer**
+
+- [`pkill`](https://man7.org/linux/man-pages/man1/pkill.1.html) and [`killall`](https://man7.org/linux/man-pages/man1/killall.1.html) kill by name on Linux and macOS.
+- [`fuser -k`](https://man7.org/linux/man-pages/man1/fuser.1.html) on Linux kills what uses a port. [`lsof -i`](https://man7.org/linux/man-pages/man8/lsof.8.html) finds it on Linux and macOS.
+- [`taskkill`](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/taskkill) and PowerShell's [`Stop-Process`](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/stop-process) do it on Windows.
+- [`timeout`](https://man7.org/linux/man-pages/man1/timeout.1.html) limits how long a command runs on Linux. [`systemd-run`](https://man7.org/linux/man-pages/man1/systemd-run.1.html) can also limit its memory, and the kernel enforces that.
+
+**Killing by name or port**
+
+- [fkill](https://github.com/sindresorhus/fkill-cli) takes a name, process ID or port, or lets you pick from a list. Needs Node.js.
+- [killport](https://github.com/jkfran/killport) frees ports, including those of containers.
+- [kill-port](https://github.com/tiaanduplessis/kill-port) frees ports from the command line or from JavaScript. Needs Node.js.
+- [kport](https://github.com/farman20ali/kport) inspects and frees ports. It can also watch a port and kill whatever takes it.
+
+**Finding out why it runs**
+
+- [witr](https://github.com/pranshuparmar/witr) explains what started a process, port or container, in more depth than `pyanide why`.
+- [Process Explorer](https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer) and [System Informer](https://github.com/winsiderss/systeminformer) show the process tree, and much more, in a window on Windows.
+
+**Watching everything**
+
+- [htop](https://github.com/htop-dev/htop), [btop](https://github.com/aristocratos/btop) and [bottom](https://github.com/ClementTsang/bottom) monitor the system in a terminal, and can kill what you select.
+
+**Keeping things from running**
+
+- [Process Lasso](https://bitsum.com/) can terminate chosen programs whenever they start, among many other rules. Windows only.
+- [Santa](https://github.com/northpolesec/santa) blocks programs on macOS before they start.
+- [earlyoom](https://github.com/rfjakob/earlyoom) kills the greediest process when Linux runs low on memory.
+
+**From Python**
+
+- [psutil](https://github.com/giampaolo/psutil) is what Pyanide is built on. Use it directly if you want full control.
