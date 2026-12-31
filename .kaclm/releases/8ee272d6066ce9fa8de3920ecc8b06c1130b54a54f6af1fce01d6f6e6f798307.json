@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "tag": "v1.1.1",
+  "version": "1.1.1",
+  "base_sha": "a8923bb832590c06307108c85af778a0011df6f8",
+  "component": "default",
+  "repository": "matthewdeanmartin/pyanide",
+  "release_id": null,
+  "tag_sha": "",
+  "changelog": "CHANGELOG.md",
+  "version_files": [
+    "pyproject.toml",
+    "uv.lock"
+  ]
+}
